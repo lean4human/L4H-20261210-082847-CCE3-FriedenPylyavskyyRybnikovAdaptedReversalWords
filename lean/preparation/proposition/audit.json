@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Natural subtraction is truncated in Lean. At n = 0 or 1 the alphabet is empty and reversal equals identity.",
+      "clause": "reduced-reversal-domain",
+      "conclusion": "This is the domain of the equivalence in Conjecture 4.10. The list type restricts the alphabet at every entry.",
+      "definitions": "State maps current positions to wire labels. A one-based generator i acts on zero-based positions i−1 and i.",
+      "dependencies": "The abbreviations use List, Fin and Equiv.Perm. Swapping positions before applying p exchanges the two labels in the current state.",
+      "hypotheses": "A word is in scope when its chronological swaps from the identity give full reversal and its length is n choose 2.",
+      "nonvacuity": "The standard word (1)(2,1)…(n−1,…,1) supplies a reduced reversal word as described on paper p. 13.",
+      "quantifiers": "The final binder ranges over every natural n and every list of generators in Fin (n − 1) at that n.",
+      "scope_and_credit": "The domain is reduced words for the longest permutation w₀ of Sₙ, the sorting-network interpretation on pp. 13–14.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty swaps have length zero and give identity on zero or one positions. The same definition applies at all n.",
+      "clause": "reduced-reversal-hypothesis",
+      "conclusion": "The reversal has one inversion per pair of wires, so reversal at exactly that length expresses reducedness.",
+      "definitions": "The two conjuncts specify the inversion length n(n−1)/2 and the terminal state Fin.revPerm under the left fold.",
+      "dependencies": "The predicate depends on Word, State and step together with Mathlib’s Fin.revPerm and elementary Nat arithmetic.",
+      "hypotheses": "The increasing arrangement is represented by Equiv.refl. The fold replays one adjacent-position swap per generator.",
+      "nonvacuity": "For n = 4 the paper gives 121321 and 123121 as reduced reversal words in Example 4.8.",
+      "quantifiers": "The length and reversal conditions are required of each w to which the biconditional is applied.",
+      "scope_and_credit": "The combined length and reversal test makes the meaning of reduced w₀-word explicit, following paper pp. 12–14.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty word emits no letters. For n = 4 the unique eligible subset consists of all labels and the restriction recovers the one-based input.",
+      "clause": "induced-four-wire-restriction",
+      "conclusion": "The output lists the internal crossings in chronological order, with one-based positions in the induced four-wire arrangement.",
+      "definitions": "At each step compare the labels at the two swapped positions. When both belong to S, emit one plus the count of selected positions strictly to their left.",
+      "dependencies": "The implementation uses List.finRange, take and countP to convert zero-based full positions into one-based positions in the subset.",
+      "hypotheses": "The recursion starts with the identity order and updates the full arrangement at every crossing, so membership is tested on the actual wires.",
+      "nonvacuity": "A reduced reversal at n ≥ 4 induces a reversal on every selected quartet, since each chosen pair must reverse order exactly once.",
+      "quantifiers": "The fixed subset S denotes distinct wire labels. The next clause restricts the subset cardinality to exactly four.",
+      "scope_and_credit": "Section 4.4 on p. 14 defines a subnetwork by selecting wires and recording their crossings, following Warrington.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For n < 4 no qualifying Finset exists. For n = 4 the test applies to the single full set of wires.",
+      "clause": "forbidden-set-and-avoidance",
+      "conclusion": "AvoidsX means that every four-wire restriction lies outside X, using literal equality with the four listed words.",
+      "definitions": "The four Lean lists spell 123212, 321232, 212321 and 232123 in one-based adjacent-swap digits.",
+      "dependencies": "The avoidance predicate uses Finset.card, list membership and the induced chronological restrict function from the previous clause.",
+      "hypotheses": "The tested list is the induced restriction of the word on S. The outer reduced-reversal premise applies to the input word.",
+      "nonvacuity": "The four-wire word 123212 is excluded by the test, while 121321 from Example 4.8 is outside X.",
+      "quantifiers": "Every subset of wire labels of cardinality four must satisfy the avoidance test, regardless of its initial positions.",
+      "scope_and_credit": "The exact set and avoidance criterion are on paper p. 14 in §4.4. The geometric discussion there motivates the four combinatorial patterns.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n ≤ 2 the path has no edges, so each source test on an available generator is vacuous. The empty word is legal for the empty orientation.",
+      "clause": "path-orientation-and-source-flips",
+      "conclusion": "Legal iterates the source test and incident-edge reversal through the word, with Adapted asking for an initial choice supporting the whole list.",
+      "definitions": "The path has generators as vertices. Each edge has a Boolean tail choice given by its left or right endpoint.",
+      "dependencies": "Orientation at Target.lean line 5 is a Boolean function on Fin (n−2). The edgeVisit options identify both endpoints and leave nonincident edges alone.",
+      "hypotheses": "A step is legal when the current generator is the tail of every edge incident to it. The same step then toggles exactly those edges.",
+      "nonvacuity": "Example 4.8 supplies the concrete orientation 1 → 2 → 3 and its two adapted reduced reversal words.",
+      "quantifiers": "Adapted existentially chooses one initial orientation. At every step SourceAt checks all edges incident to the current generator.",
+      "scope_and_credit": "The paper defines the path and source reflection in §4.1 and adaption to a specified orientation immediately before Lemma 4.5 on p. 13.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The goal retains lower ranks. Avoidance is vacuous below four wires, and the n = 0 and n = 1 extension consists of the empty word.",
+      "clause": "both-implications",
+      "conclusion": "The biconditional asserts avoidance implies adaptedness and adaptedness implies avoidance for the same w on the same n wires.",
+      "definitions": "The left predicate is AvoidsX and the right predicate is Adapted, using the definitions in the preceding clauses.",
+      "dependencies": "The Lean claim is the first equivalence in §4.4. The paper cites Meng [35, Prop. 5.3] to connect avoidance to the numerical equality.",
+      "hypotheses": "ReducedReversal w is the single implication premise shared by both directions of the biconditional.",
+      "nonvacuity": "At n = 4 the full subset makes avoidance substantive and there are multiple orientations and reduced reversal words.",
+      "quantifiers": "The binder is universal in n and in w at that n. The existential initial orientation belongs solely to the adaptedness predicate.",
+      "scope_and_credit": "Frieden, Pylyavskyy and Rybnikov pose Conjecture 4.10. Their Lemma 4.5 and Theorem 4.9 establish adaptedness implies avoidance, and TrureTuring proves both directions.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For n = 2 there is one generator and no path edges. For n = 3 there is a path edge even though avoidance is vacuous.",
+      "clause": "indexing-and-small-ranks",
+      "conclusion": "The conventions reconcile paper indices with Lean and retain the only possible word, the empty one, for n = 0 and n = 1.",
+      "definitions": "Word uses zero-based Fin (n−1) generators, State uses permutations of Fin n, and induced output letters are one-based.",
+      "dependencies": "Truncated Nat subtraction gives Fin 0 for both the alphabet and edges at n ≤ 1. Lines 19, 29 and 46 implement one-based output, the subset test and empty legality.",
+      "hypotheses": "The starting order is identity. A four-wire subnetwork requires four distinct labels in Fin n.",
+      "nonvacuity": "At n = 2 the one-letter word reverses the two wires, and n = 4 is the first rank at which the avoidance test excludes a word.",
+      "quantifiers": "The indexing conventions apply for all n. The avoidance subset condition ranges over all S at that rank.",
+      "scope_and_credit": "One-based generator names and natural-rank edge cases are an explicit Lean presentation convention for the source claim.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "30cf2a28df9582f04cb4a48f56c7d5a626f4a072cba4b504a3168643d2da11fe",
+  "repository": "lean4human/L4H-20261210-082847-CCE3-FriedenPylyavskyyRybnikovAdaptedReversalWords",
+  "reviewer_operation": "site-review-GSIZwDnNIUauswkL1t0VCPHNUFFQ66sSYECI23uex3Q",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen README and Target preserve the entire first equivalence of Conjecture 4.10: the all-rank quantification, reducedness and reversal, the induced restrictions on arbitrary quartets, the exact set X and adaptation to some initial orientation through chronological source reflections. The alternate equality in the paper is an equivalent criterion via Meng’s pre-existing counting formula. The small empty ranks are a degenerate extension, and Meng’s independent enumeration question is separately located in §§1.5, 4.4 and 9.4.",
+  "source_digest": "ca728f0fc2536dec4e2e4b6ecc9c0f09f91da2e6e19e39eb97008a8fd8b7b00d",
+  "target_id": "proposition"
+}

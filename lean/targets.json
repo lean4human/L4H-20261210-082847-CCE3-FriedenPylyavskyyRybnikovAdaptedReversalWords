@@ -24,6 +24,30 @@
           "value": "该等价关系将完整反序约化词的定向适应性刻画为每选四条线时的禁型规避条件，并把 Meng 所问的计数对象与适应的约化词等同。"
         }
       },
+      "review": {
+        "boundary_cases": "Below four wires the avoidance quantifier is vacuous. At n = 0 and n = 1 there are no generators and the empty word is legal. At n = 2 the sole vertex has no incident edges.",
+        "correspondence": {
+          "conclusion": "A reduced reversal word avoids all four literal patterns on every four-wire subset if and only if there is an initial path orientation to which it is adapted.",
+          "correspondence": "Fin indexes the original generators with offset one, Finset selects distinct wire labels, and the Boolean edge function implements a source reflection at each step.",
+          "definitions": "Section 4.4 on p. 14 fixes induced subnetworks and X. Section 4.1 and the paragraph before Lemma 4.5 on p. 13 fix source reflections and adapted words.",
+          "hypotheses": "The statement ranges over chronological words in the adjacent transpositions from the identity, with minimal reversal length n choose 2 and final permutation w₀.",
+          "reviewer": "site-review-GSIZwDnNIUauswkL1t0VCPHNUFFQ66sSYECI23uex3Q",
+          "scope": "This target is the first equivalence of Conjecture 4.10. Its equivalent numerical criterion follows in the paper from Meng’s counting formula. Enumeration is a separate question.",
+          "source_statement": "The first equivalence of Conjecture 4.10 on p. 15 of arXiv:2610.24842v1 concerns reduced words for the longest permutation of Sₙ."
+        },
+        "dependencies": "The frozen target only imports Mathlib. It defines the adjacent-swap replay, restriction, avoidance and source flips explicitly. The later solution citation uses the fixed TrureTuring declaration.",
+        "domains": "The word is a list over n−1 generators, the state a permutation of n ordered wires, and the orientation a Boolean direction for each of the n−2 edges.",
+        "evidence": {
+          "audit_sha256": "f4da4484201880d46e88530cd4f64f3d22cf2a6a21863428b9aed3556c732f22",
+          "owner_pull_request": 1,
+          "proposal_sha256": "30cf2a28df9582f04cb4a48f56c7d5a626f4a072cba4b504a3168643d2da11fe"
+        },
+        "nonvacuity": "The standard reduced word appears in Lemma 4.5, with explicit examples in rank four. At n = 4 the forbidden list rejects some reduced words and accepts others.",
+        "preparer": "site-publication-e2745e0a48466972d891bea030246bea6fca65e7",
+        "reviewer": "site-review-GSIZwDnNIUauswkL1t0VCPHNUFFQ66sSYECI23uex3Q",
+        "source_sha256": "ca728f0fc2536dec4e2e4b6ecc9c0f09f91da2e6e19e39eb97008a8fd8b7b00d",
+        "target_digest": "2e062b5d4fbb4282b894ff7e23b14712c36f3a6c6e7440e3eaa1058d4ffd9b53"
+      },
       "source": {
         "authors": [
           "Gabriel Frieden",
@@ -36,7 +60,7 @@
         "revision": "e2745e0a48466972d891bea030246bea6fca65e7",
         "sha256": "ca728f0fc2536dec4e2e4b6ecc9c0f09f91da2e6e19e39eb97008a8fd8b7b00d"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "2e062b5d4fbb4282b894ff7e23b14712c36f3a6c6e7440e3eaa1058d4ffd9b53"
     }
   }
