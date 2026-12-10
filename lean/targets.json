@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-082847-CCE3-FriedenPylyavskyyRybnikovAdaptedReversalWords",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $n$ be a natural number and let $w=(i_1,\\ldots,i_N)$ be a reduced word for the longest permutation $w_0$ of $S_n$, the reversal of the order of $n$ wires. Thus $1\\le i_r<n$, the adjacent swaps in the recorded order take the identity arrangement to its reversal, and $N=\\binom{n}{2}$.\n\nFor each choice of four distinct wires, delete all crossings except those between two of the chosen wires. At each retained crossing record the one-based index of the left of the two crossing wires in the current order of just the chosen wires. This gives a reduced word for the reversal in $S_4$, called a four-wire subnetwork. Put\n$$X=\\{123212,321232,212321,232123\\},$$\nwhere the digits denote successive adjacent-swap indices. Call $w$ $X$-avoiding if every four-wire subnetwork lies outside $X$.\n\nAn orientation of the path $A_{n-1}$ directs each edge between successive generators. The word $w$ is adapted to such an orientation if $i_r$ is a source (all incident edges point away from it) at every step $r$, starting from that orientation and reversing all the edges incident to $i_r$ after each step.\n\nProve that, for every $n$ and every such $w$, $w$ is $X$-avoiding if and only if it is adapted to some orientation of $A_{n-1}$.",
+          "title": "Frieden–Pylyavskyy–Rybnikov Conjecture 4.10 on adapted reversal words and four-wire avoidance",
+          "value": "The equivalence characterizes an orientation condition on an entire reduced reversal word by checking forbidden patterns on only four selected wires at a time. It identifies the class whose enumeration was asked for by Meng with the adapted reduced words."
+        },
+        "zh": {
+          "statement": "设 $n$ 为自然数，$w=(i_1,\\ldots,i_N)$ 是对称群 $S_n$ 中最长置换 $w_0$ 的一个约化词，其中 $w_0$ 将 $n$ 条线的排列次序完全反转。也就是说，$1\\le i_r<n$，按词中记录的次序从恒等排列执行相邻交换，得到反序排列，并且 $N=\\binom{n}{2}$。\n\n任选四条不同的线，只保留所选四条线彼此之间的交叉。每次保留交叉均按所选四条线当时的相对次序，记录交叉的两条线中居左者从 $1$ 开始的编号。所得词是 $S_4$ 中反序置换的一个约化词，称为四线子网络。令\n$$X=\\{123212,321232,212321,232123\\},$$\n其中每个数字表示依次执行的相邻交换的编号。若 $w$ 的每个四线子网络均不属于 $X$，则称 $w$ 规避 $X$。\n\n给路径图 $A_{n-1}$ 的每条相邻生成元之间的边指定方向。若存在一个初始定向，使得每一步的 $i_r$ 都是源点（与其关联的所有边均由该点向外），并且执行该步后将 $i_r$ 的所有关联边反向，则称 $w$ 适应于该定向。\n\n证明对每个 $n$ 及每个这样的 $w$，$w$ 规避 $X$ 当且仅当 $w$ 适应于 $A_{n-1}$ 的某个定向。",
+          "title": "Frieden–Pylyavskyy–Rybnikov 猜想 4.10：反序约化词的适应性与四线禁型规避",
+          "value": "该等价关系将完整反序约化词的定向适应性刻画为每选四条线时的禁型规避条件，并把 Meng 所问的计数对象与适应的约化词等同。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Gabriel Frieden",
+          "Pavlo Pylyavskyy",
+          "Leonid Rybnikov"
+        ],
+        "locator": "§4.4, Conjecture 4.10, p. 15 (PDF p. 15), first equivalence. The four subnetwork words and restriction are defined on p. 14, and adaptedness is defined immediately before Lemma 4.5 on p. 13.",
+        "path": "README.md",
+        "prior_credit": "Frieden, Pylyavskyy and Rybnikov formulated the equivalence in Conjecture 4.10. Their Lemma 4.5 and Theorem 4.9 prove adaptedness implies X-avoidance, and the authors verified the equivalence for n ≤ 7. TrureTuring’s fixed theorem proves both implications for all natural ranks.",
+        "revision": "e2745e0a48466972d891bea030246bea6fca65e7",
+        "sha256": "ca728f0fc2536dec4e2e4b6ecc9c0f09f91da2e6e19e39eb97008a8fd8b7b00d"
+      },
+      "state": "preparing",
+      "target_digest": "2e062b5d4fbb4282b894ff7e23b14712c36f3a6c6e7440e3eaa1058d4ffd9b53"
+    }
+  }
 }
