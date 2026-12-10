@@ -1,0 +1,113 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $n$ be a natural number and let $w=(i_1,\\ldots,i_N)$ be a reduced word for the longest permutation $w_0$ of $S_n$, the reversal of the order of $n$ wires. Thus $1\\le i_r<n$, the adjacent swaps in the recorded order take the identity arrangement to its reversal, and $N=\\binom{n}{2}$.",
+      "id": "reduced-reversal-domain",
+      "lean_fragment": "abbrev FriedenReversalTarget.Word (n : Nat) := List (Fin (n - 1))\nabbrev FriedenReversalTarget.State (n : Nat) := Equiv.Perm (Fin n)\nabbrev FriedenReversalTarget.Orientation (n : Nat) := Fin (n - 2) → Bool\n\ndef FriedenReversalTarget.left {n : Nat} (i : Fin (n - 1)) : Fin n := ⟨i.val, by omega⟩\n\ndef FriedenReversalTarget.right {n : Nat} (i : Fin (n - 1)) : Fin n := ⟨i.val + 1, by omega⟩\n\ndef FriedenReversalTarget.step {n : Nat} (p : FriedenReversalTarget.State n) (i : Fin (n - 1)) : FriedenReversalTarget.State n :=\n  (Equiv.swap (FriedenReversalTarget.left i) (FriedenReversalTarget.right i)).trans p",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $n$ be a natural number and let $w=(i_1,\\ldots,i_N)$ be a reduced word for the longest permutation $w_0$ of $S_n$, the reversal of the order of $n$ wires. Thus $1\\le i_r<n$, the adjacent swaps in the recorded order take the identity arrangement to its reversal, and $N=\\binom{n}{2}$.",
+      "id": "reduced-reversal-hypothesis",
+      "lean_fragment": "def FriedenReversalTarget.ReducedReversal {n : Nat} (w : FriedenReversalTarget.Word n) : Prop :=\n  w.length = n * (n - 1) / 2 ∧ w.foldl FriedenReversalTarget.step (Equiv.refl _) = Fin.revPerm",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each choice of four distinct wires, delete all crossings except those between two of the chosen wires. At each retained crossing record the one-based index of the left of the two crossing wires in the current order of just the chosen wires. This gives a reduced word for the reversal in $S_4$, called a four-wire subnetwork. Put",
+      "id": "induced-four-wire-restriction",
+      "lean_fragment": "def FriedenReversalTarget.restrictFrom {n : Nat} (S : Finset (Fin n)) (p : FriedenReversalTarget.State n) : FriedenReversalTarget.Word n → List Nat\n  | [] => []\n  | i :: rest =>\n      let tail := FriedenReversalTarget.restrictFrom S (FriedenReversalTarget.step p i) rest\n      if p (FriedenReversalTarget.left i) ∈ S ∧ p (FriedenReversalTarget.right i) ∈ S then\n        (((List.finRange n).take i.val).countP (fun j => decide (p j ∈ S)) + 1) :: tail\n      else tail\n\ndef FriedenReversalTarget.restrict {n : Nat} (w : FriedenReversalTarget.Word n) (S : Finset (Fin n)) : List Nat :=\n  FriedenReversalTarget.restrictFrom S (Equiv.refl _) w",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$X=\\{123212,321232,212321,232123\\},$$\nwhere the digits denote successive adjacent-swap indices. Call $w$ $X$-avoiding if every four-wire subnetwork lies outside $X$.",
+      "id": "forbidden-set-and-avoidance",
+      "lean_fragment": "def FriedenReversalTarget.forbidden : List (List Nat) :=\n  [[1,2,3,2,1,2], [3,2,1,2,3,2], [2,1,2,3,2,1], [2,3,2,1,2,3]]\n\ndef FriedenReversalTarget.AvoidsX {n : Nat} (w : FriedenReversalTarget.Word n) : Prop :=\n  ∀ S : Finset (Fin n), S.card = 4 → FriedenReversalTarget.restrict w S ∉ FriedenReversalTarget.forbidden",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "An orientation of the path $A_{n-1}$ directs each edge between successive generators. The word $w$ is adapted to such an orientation if $i_r$ is a source (all incident edges point away from it) at every step $r$, starting from that orientation and reversing all the edges incident to $i_r$ after each step.",
+      "id": "path-orientation-and-source-flips",
+      "lean_fragment": "def FriedenReversalTarget.edgeVisit {n : Nat} (e : Fin (n - 2)) (i : Fin (n - 1)) : Option Bool :=\n  if i.val = e.val then some true\n  else if i.val = e.val + 1 then some false\n  else none\n\ndef FriedenReversalTarget.SourceAt {n : Nat} (o : FriedenReversalTarget.Orientation n) (i : Fin (n - 1)) : Prop :=\n  ∀ (e : Fin (n - 2)) (tail : Bool), FriedenReversalTarget.edgeVisit e i = some tail → o e = tail\n\ndef FriedenReversalTarget.flip {n : Nat} (o : FriedenReversalTarget.Orientation n) (i : Fin (n - 1)) : FriedenReversalTarget.Orientation n :=\n  fun e => if (FriedenReversalTarget.edgeVisit e i).isSome then !(o e) else o e\n\ndef FriedenReversalTarget.Legal {n : Nat} (o : FriedenReversalTarget.Orientation n) : FriedenReversalTarget.Word n → Prop\n  | [] => True\n  | i :: rest => FriedenReversalTarget.SourceAt o i ∧ FriedenReversalTarget.Legal (FriedenReversalTarget.flip o i) rest\n\ndef FriedenReversalTarget.Adapted {n : Nat} (w : FriedenReversalTarget.Word n) : Prop :=\n  ∃ o : FriedenReversalTarget.Orientation n, FriedenReversalTarget.Legal o w",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that, for every $n$ and every such $w$, $w$ is $X$-avoiding if and only if it is adapted to some orientation of $A_{n-1}$.",
+      "id": "both-implications",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (n : Nat) (w : FriedenReversalTarget.Word n), FriedenReversalTarget.ReducedReversal w → (FriedenReversalTarget.AvoidsX w ↔ FriedenReversalTarget.Adapted w)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The wires are initially in increasing label order. Paper generator $i$ is encoded by its zero-based value $i-1$ in Lean, while subnetwork letters retain the paper’s one-based indices. For $n<4$ the avoidance condition is vacuous. For $n=0,1$ the generator set and its path are empty, so only the empty word is permitted.",
+      "id": "indexing-and-small-ranks",
+      "lean_fragment": "abbrev FriedenReversalTarget.Word (n : Nat) := List (Fin (n - 1))\nabbrev FriedenReversalTarget.State (n : Nat) := Equiv.Perm (Fin n)\nabbrev FriedenReversalTarget.Orientation (n : Nat) := Fin (n - 2) → Bool",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-e2745e0a48466972d891bea030246bea6fca65e7",
+  "reading": {
+    "en": {
+      "contribution": "The equivalence identifies the class whose enumeration Meng asked for with the class of adapted reduced reversal words. The registered Lean statement covers both implications in every natural rank.",
+      "credit": "Gabriel Frieden, Pavlo Pylyavskyy and Leonid Rybnikov posed Conjecture 4.10 in arXiv:2610.24842v1. Lemma 4.5 and Theorem 4.9 in that paper establish the adapted-to-avoidance direction. The fixed TrureTuring declaration conjecture410 provides the full formal proof.",
+      "motivation": "The problem asks whether checking four-wire subnetworks suffices to decide if a reduced sorting network for reversal can be performed by successive source reflections.",
+      "statement": "Let $n$ be a natural number and let $w=(i_1,\\ldots,i_N)$ be a reduced word for the longest permutation $w_0$ of $S_n$, the reversal of the order of $n$ wires. Thus $1\\le i_r<n$, the adjacent swaps in the recorded order take the identity arrangement to its reversal, and $N=\\binom{n}{2}$.\n\nFor each choice of four distinct wires, delete all crossings except those between two of the chosen wires. At each retained crossing record the one-based index of the left of the two crossing wires in the current order of just the chosen wires. This gives a reduced word for the reversal in $S_4$, called a four-wire subnetwork. Put\n$$X=\\{123212,321232,212321,232123\\},$$\nwhere the digits denote successive adjacent-swap indices. Call $w$ $X$-avoiding if every four-wire subnetwork lies outside $X$.\n\nAn orientation of the path $A_{n-1}$ directs each edge between successive generators. The word $w$ is adapted to such an orientation if $i_r$ is a source (all incident edges point away from it) at every step $r$, starting from that orientation and reversing all the edges incident to $i_r$ after each step.\n\nProve that, for every $n$ and every such $w$, $w$ is $X$-avoiding if and only if it is adapted to some orientation of $A_{n-1}$.",
+      "title": "Frieden–Pylyavskyy–Rybnikov Conjecture 4.10 on adapted reversal words and four-wire avoidance"
+    },
+    "zh": {
+      "contribution": "该等价关系把 Meng 提出的规避词计数问题转化为适应性反序约化词的计数。登记的 Lean 命题在每个自然数规模上陈述双向蕴含。",
+      "credit": "Gabriel Frieden、Pavlo Pylyavskyy 和 Leonid Rybnikov 在 arXiv:2610.24842v1 提出猜想 4.10。同文引理 4.5 与定理 4.9 给出适应蕴含规避。TrureTuring 固定版本的声明 conjecture410 给出完整的形式化证明。",
+      "motivation": "这道题问，只检查反序排序网络在任意四条线上的诱导子网络，能否判定整个约化词可以由连续的源点反射实现。",
+      "statement": "设 $n$ 为自然数，$w=(i_1,\\ldots,i_N)$ 是对称群 $S_n$ 中最长置换 $w_0$ 的一个约化词，其中 $w_0$ 将 $n$ 条线的排列次序完全反转。也就是说，$1\\le i_r<n$，按词中记录的次序从恒等排列执行相邻交换，得到反序排列，并且 $N=\\binom{n}{2}$。\n\n任选四条不同的线，只保留所选四条线彼此之间的交叉。每次保留交叉均按所选四条线当时的相对次序，记录交叉的两条线中居左者从 $1$ 开始的编号。所得词是 $S_4$ 中反序置换的一个约化词，称为四线子网络。令\n$$X=\\{123212,321232,212321,232123\\},$$\n其中每个数字表示依次执行的相邻交换的编号。若 $w$ 的每个四线子网络均不属于 $X$，则称 $w$ 规避 $X$。\n\n给路径图 $A_{n-1}$ 的每条相邻生成元之间的边指定方向。若存在一个初始定向，使得每一步的 $i_r$ 都是源点（与其关联的所有边均由该点向外），并且执行该步后将 $i_r$ 的所有关联边反向，则称 $w$ 适应于该定向。\n\n证明对每个 $n$ 及每个这样的 $w$，$w$ 规避 $X$ 当且仅当 $w$ 适应于 $A_{n-1}$ 的某个定向。",
+      "title": "Frieden–Pylyavskyy–Rybnikov 猜想 4.10：反序约化词的适应性与四线禁型规避"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-082847-CCE3-FriedenPylyavskyyRybnikovAdaptedReversalWords",
+  "review_scope": {
+    "boundary_cases": "Below four wires the avoidance quantifier is vacuous. At n = 0 and n = 1 there are no generators and the empty word is legal. At n = 2 the sole vertex has no incident edges.",
+    "correspondence": {
+      "conclusion": "A reduced reversal word avoids all four literal patterns on every four-wire subset if and only if there is an initial path orientation to which it is adapted.",
+      "correspondence": "Fin indexes the original generators with offset one, Finset selects distinct wire labels, and the Boolean edge function implements a source reflection at each step.",
+      "definitions": "Section 4.4 on p. 14 fixes induced subnetworks and X. Section 4.1 and the paragraph before Lemma 4.5 on p. 13 fix source reflections and adapted words.",
+      "hypotheses": "The statement ranges over chronological words in the adjacent transpositions from the identity, with minimal reversal length n choose 2 and final permutation w₀.",
+      "reviewer": "site-review-GSIZwDnNIUauswkL1t0VCPHNUFFQ66sSYECI23uex3Q",
+      "scope": "This target is the first equivalence of Conjecture 4.10. Its equivalent numerical criterion follows in the paper from Meng’s counting formula. Enumeration is a separate question.",
+      "source_statement": "The first equivalence of Conjecture 4.10 on p. 15 of arXiv:2610.24842v1 concerns reduced words for the longest permutation of Sₙ."
+    },
+    "dependencies": "The frozen target only imports Mathlib. It defines the adjacent-swap replay, restriction, avoidance and source flips explicitly. The later solution citation uses the fixed TrureTuring declaration.",
+    "domains": "The word is a list over n−1 generators, the state a permutation of n ordered wires, and the orientation a Boolean direction for each of the n−2 edges.",
+    "nonvacuity": "The standard reduced word appears in Lemma 4.5, with explicit examples in rank four. At n = 4 the forbidden list rejects some reduced words and accepts others.",
+    "preparer": "site-publication-e2745e0a48466972d891bea030246bea6fca65e7",
+    "reviewer": "site-review-GSIZwDnNIUauswkL1t0VCPHNUFFQ66sSYECI23uex3Q",
+    "source_sha256": "ca728f0fc2536dec4e2e4b6ecc9c0f09f91da2e6e19e39eb97008a8fd8b7b00d",
+    "target_digest": "2e062b5d4fbb4282b894ff7e23b14712c36f3a6c6e7440e3eaa1058d4ffd9b53"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Gabriel Frieden",
+      "Pavlo Pylyavskyy",
+      "Leonid Rybnikov"
+    ],
+    "locator": "§4.4, Conjecture 4.10, p. 15 (PDF p. 15), first equivalence. The four subnetwork words and restriction are defined on p. 14, and adaptedness is defined immediately before Lemma 4.5 on p. 13.",
+    "path": "README.md",
+    "prior_credit": "Frieden, Pylyavskyy and Rybnikov formulated the equivalence in Conjecture 4.10. Their Lemma 4.5 and Theorem 4.9 prove adaptedness implies X-avoidance, and the authors verified the equivalence for n ≤ 7. TrureTuring’s fixed theorem proves both implications for all natural ranks.",
+    "revision": "e2745e0a48466972d891bea030246bea6fca65e7",
+    "sha256": "ca728f0fc2536dec4e2e4b6ecc9c0f09f91da2e6e19e39eb97008a8fd8b7b00d"
+  },
+  "source_digest": "ca728f0fc2536dec4e2e4b6ecc9c0f09f91da2e6e19e39eb97008a8fd8b7b00d",
+  "sources": {
+    "README.md": {
+      "sha256": "ca728f0fc2536dec4e2e4b6ecc9c0f09f91da2e6e19e39eb97008a8fd8b7b00d"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nabbrev FriedenReversalTarget.Word (n : Nat) := List (Fin (n - 1))\nabbrev FriedenReversalTarget.State (n : Nat) := Equiv.Perm (Fin n)\nabbrev FriedenReversalTarget.Orientation (n : Nat) := Fin (n - 2) → Bool\n\ndef FriedenReversalTarget.left {n : Nat} (i : Fin (n - 1)) : Fin n := ⟨i.val, by omega⟩\n\ndef FriedenReversalTarget.right {n : Nat} (i : Fin (n - 1)) : Fin n := ⟨i.val + 1, by omega⟩\n\ndef FriedenReversalTarget.step {n : Nat} (p : FriedenReversalTarget.State n) (i : Fin (n - 1)) : FriedenReversalTarget.State n :=\n  (Equiv.swap (FriedenReversalTarget.left i) (FriedenReversalTarget.right i)).trans p\n\ndef FriedenReversalTarget.restrictFrom {n : Nat} (S : Finset (Fin n)) (p : FriedenReversalTarget.State n) : FriedenReversalTarget.Word n → List Nat\n  | [] => []\n  | i :: rest =>\n      let tail := FriedenReversalTarget.restrictFrom S (FriedenReversalTarget.step p i) rest\n      if p (FriedenReversalTarget.left i) ∈ S ∧ p (FriedenReversalTarget.right i) ∈ S then\n        (((List.finRange n).take i.val).countP (fun j => decide (p j ∈ S)) + 1) :: tail\n      else tail\n\ndef FriedenReversalTarget.restrict {n : Nat} (w : FriedenReversalTarget.Word n) (S : Finset (Fin n)) : List Nat :=\n  FriedenReversalTarget.restrictFrom S (Equiv.refl _) w\n\ndef FriedenReversalTarget.forbidden : List (List Nat) :=\n  [[1,2,3,2,1,2], [3,2,1,2,3,2], [2,1,2,3,2,1], [2,3,2,1,2,3]]\n\ndef FriedenReversalTarget.AvoidsX {n : Nat} (w : FriedenReversalTarget.Word n) : Prop :=\n  ∀ S : Finset (Fin n), S.card = 4 → FriedenReversalTarget.restrict w S ∉ FriedenReversalTarget.forbidden\n\ndef FriedenReversalTarget.ReducedReversal {n : Nat} (w : FriedenReversalTarget.Word n) : Prop :=\n  w.length = n * (n - 1) / 2 ∧ w.foldl FriedenReversalTarget.step (Equiv.refl _) = Fin.revPerm\n\ndef FriedenReversalTarget.edgeVisit {n : Nat} (e : Fin (n - 2)) (i : Fin (n - 1)) : Option Bool :=\n  if i.val = e.val then some true\n  else if i.val = e.val + 1 then some false\n  else none\n\ndef FriedenReversalTarget.SourceAt {n : Nat} (o : FriedenReversalTarget.Orientation n) (i : Fin (n - 1)) : Prop :=\n  ∀ (e : Fin (n - 2)) (tail : Bool), FriedenReversalTarget.edgeVisit e i = some tail → o e = tail\n\ndef FriedenReversalTarget.flip {n : Nat} (o : FriedenReversalTarget.Orientation n) (i : Fin (n - 1)) : FriedenReversalTarget.Orientation n :=\n  fun e => if (FriedenReversalTarget.edgeVisit e i).isSome then !(o e) else o e\n\ndef FriedenReversalTarget.Legal {n : Nat} (o : FriedenReversalTarget.Orientation n) : FriedenReversalTarget.Word n → Prop\n  | [] => True\n  | i :: rest => FriedenReversalTarget.SourceAt o i ∧ FriedenReversalTarget.Legal (FriedenReversalTarget.flip o i) rest\n\ndef FriedenReversalTarget.Adapted {n : Nat} (w : FriedenReversalTarget.Word n) : Prop :=\n  ∃ o : FriedenReversalTarget.Orientation n, FriedenReversalTarget.Legal o w\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : Nat) (w : FriedenReversalTarget.Word n), FriedenReversalTarget.ReducedReversal w → (FriedenReversalTarget.AvoidsX w ↔ FriedenReversalTarget.Adapted w)\n",
+    "state": "preparing",
+    "target_digest": "2e062b5d4fbb4282b894ff7e23b14712c36f3a6c6e7440e3eaa1058d4ffd9b53"
+  },
+  "target_id": "proposition"
+}
